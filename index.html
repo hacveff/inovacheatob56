@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#edf7ff">
+<title>Glass Control Panel — UI Demo</title>
+<style>
+:root{
+  --accent:#1688f5;--accent-rgb:22,136,245;--ink:#172334;--muted:#718096;
+  --glass:rgba(255,255,255,.64);--glass-strong:rgba(255,255,255,.78);
+  --line:rgba(255,255,255,.78);--shadow:0 24px 70px rgba(48,94,145,.18);
+  --page:#edf6ff;--glass-blur:28px;--glass-alpha:.64;--setting-alpha:.42;--ui-font:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:var(--ui-font);color:var(--ink);
+ background:radial-gradient(circle at 75% 18%,#d7edff 0 12%,transparent 30%),radial-gradient(circle at 18% 78%,#e2f2ff 0 10%,transparent 29%),linear-gradient(135deg,#fbfdff,#eaf4ff 55%,#f5fbff);overflow-x:hidden}
+body.dark{--ink:#f1f6ff;--muted:#a7b5c9;--glass:rgba(22,31,48,var(--glass-alpha));--glass-strong:rgba(26,38,58,.82);--line:rgba(255,255,255,.15);--shadow:0 24px 70px rgba(0,0,0,.35);--page:#101827;--setting-alpha:.12;background:radial-gradient(circle at 75% 18%,#223c5e 0 12%,transparent 30%),radial-gradient(circle at 18% 78%,#1d3450 0 10%,transparent 29%),linear-gradient(135deg,#101827,#17253a 55%,#101827)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.orb{position:fixed;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(.3px)}
+.orb.one{width:230px;height:230px;background:rgba(var(--accent-rgb),.13);top:8%;right:13%}
+.orb.two{width:150px;height:150px;border:22px solid rgba(var(--accent-rgb),.25);bottom:7%;left:8%}
+.orb.three{width:46px;height:46px;background:rgba(var(--accent-rgb),.75);top:23%;right:8%;filter:blur(1px)}
+.stage{max-width:1180px;min-height:100vh;margin:auto;padding:42px 34px;display:grid;grid-template-columns:minmax(260px,.8fr) minmax(520px,1.2fr);gap:46px;align-items:center}
+.intro{padding:22px 0 22px 12px}
+.intro .eyebrow{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:18px}
+.intro h1{font-size:clamp(42px,5vw,66px);line-height:.98;letter-spacing:-.055em;margin:0 0 20px;font-weight:800;max-width:440px}
+.intro p{font-size:17px;line-height:1.55;color:var(--muted);max-width:390px;margin:0}
+.intro .cn{font-size:12px;margin-top:18px;letter-spacing:.12em;color:var(--muted)}
+.panel{position:relative;width:100%;max-width:660px;justify-self:end;min-height:560px;border:1px solid var(--line);border-radius:34px;background:var(--glass);backdrop-filter:blur(var(--glass-blur)) saturate(155%);-webkit-backdrop-filter:blur(var(--glass-blur)) saturate(155%);box-shadow:var(--shadow);padding:18px;display:grid;grid-template-columns:62px 1fr;gap:14px;overflow:hidden}
+.panel:before{content:"";position:absolute;inset:0;background:linear-gradient(130deg,rgba(255,255,255,.45),transparent 35%,rgba(var(--accent-rgb),.08));pointer-events:none}
+.sidebar,.content{position:relative;z-index:1}
+.sidebar{border-radius:25px;background:rgba(255,255,255,.32);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:9px 6px;gap:7px;align-self:stretch}
+body.dark .sidebar{background:rgba(255,255,255,.05)}
+.nav{width:43px;height:43px;border:0;border-radius:16px;background:transparent;color:var(--muted);display:grid;place-items:center;font-size:20px;transition:.2s;position:relative}
+.nav:hover{background:rgba(var(--accent-rgb),.10);color:var(--accent)}
+.nav.active{background:rgba(var(--accent-rgb),.16);color:var(--accent);box-shadow:0 5px 16px rgba(var(--accent-rgb),.16)}
+.nav.active:after{content:"";position:absolute;inset:4px;border:1px solid rgba(var(--accent-rgb),.35);border-radius:13px}
+.nav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.content{min-width:0;padding:2px 3px 5px}
+.topbar{height:48px;border-radius:22px;background:var(--glass-strong);border:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 9px 0 17px;margin-bottom:12px;box-shadow:0 4px 14px rgba(54,96,140,.06)}
+.brand{font-size:15px;font-weight:750;letter-spacing:-.02em}
+.top-actions{display:flex;align-items:center;gap:7px}
+.theme-btn{width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:16px}
+.theme-btn.selected{background:var(--accent);color:white;box-shadow:0 4px 12px rgba(var(--accent-rgb),.25)}
+.status{font-size:10px;color:#20a878;background:rgba(31,190,132,.12);padding:5px 9px;border-radius:20px;font-weight:750;white-space:nowrap}
+.page-title{font-size:12px;color:var(--muted);letter-spacing:.08em;margin:4px 3px 10px;text-transform:uppercase}
+.rows{display:flex;flex-direction:column;gap:8px}
+.setting{min-height:42px;border:1px solid rgba(255,255,255,.48);background:rgba(255,255,255,var(--setting-alpha));border-radius:18px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 3px 10px rgba(50,80,120,.035)}
+body.dark .setting{background:rgba(255,255,255,var(--setting-alpha));border-color:rgba(255,255,255,.1)}
+.setting .name{font-size:13px;font-weight:650;min-width:0}
+.control{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.switch{width:42px;height:24px;border:1px solid rgba(85,110,140,.22);border-radius:20px;background:rgba(130,145,165,.25);padding:2px;transition:.2s;display:flex;align-items:center}
+.switch:before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0002;transition:.2s}
+.switch.on{background:var(--accent);border-color:var(--accent)}
+.switch.on:before{transform:translateX(17px)}
+select{max-width:150px;min-width:105px;border:1px solid rgba(110,135,165,.17);border-radius:15px;padding:7px 27px 7px 11px;color:var(--ink);background:rgba(255,255,255,.52);outline:none;font-size:12px;font-weight:650}
+body.dark select{background:rgba(255,255,255,.1);color:var(--ink)}
+select option{color:#172334;background:#fff}
+.value{font-size:12px;color:var(--muted);min-width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.range-wrap{display:flex;align-items:center;gap:10px;width:min(260px,58%)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:5px;border-radius:8px;background:linear-gradient(to right,var(--accent) 0%,var(--accent) 20%,rgba(120,140,160,.28) 20%,rgba(120,140,160,.28) 100%);outline:none}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:var(--glass-strong);border:2px solid white;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:white;border:2px solid var(--accent)}
+.info-row{color:var(--muted);font-size:12px}
+.info-row strong{color:var(--ink);font-weight:650}
+.footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px;color:var(--muted);font-size:10px;padding:0 4px}
+.footer button{border:0;background:transparent;color:var(--accent);font-size:11px;font-weight:700}
+
+.premium-box{border:1px solid rgba(var(--accent-rgb),.25);border-radius:20px;padding:14px;background:linear-gradient(135deg,rgba(var(--accent-rgb),.10),rgba(255,255,255,.30));margin-bottom:10px}
+.premium-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.premium-head strong{font-size:14px}.premium-pill,.lock-pill{font-size:9px;font-weight:800;letter-spacing:.06em;border-radius:20px;padding:5px 8px;white-space:nowrap;color:#c17b18;background:rgba(245,174,65,.16);border:1px solid rgba(245,174,65,.35)}.premium-pill.active{color:#15966b;background:rgba(31,190,132,.13);border-color:rgba(31,190,132,.35)}
+.key-entry{display:flex;gap:7px}.key-entry input{min-width:0;flex:1;border:1px solid rgba(110,135,165,.25);border-radius:13px;padding:10px 11px;background:rgba(255,255,255,.65);color:#172334;font-size:12px;outline:none}.key-entry button,.key-action{border:0;border-radius:13px;padding:0 13px;background:var(--accent);color:#fff;font-size:11px;font-weight:800}.key-hint{font-size:10px;color:var(--muted);line-height:1.45;margin-top:8px}.premium-time{font-size:22px;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums;margin:8px 0 2px}.premium-sub{font-size:10px;color:var(--muted)}.lock-setting{opacity:.78}.lock-setting .switch{pointer-events:none;filter:grayscale(.6)}.lock-setting select,.lock-setting input{pointer-events:none;opacity:.5}.lock-pill{color:#d27b25}.premium-lock-note{font-size:10px;color:var(--muted);margin:9px 2px 2px;line-height:1.45}.premium-list{display:flex;flex-direction:column;gap:8px}.premium-list .setting{min-height:46px}
+body.dark .key-entry input{background:rgba(255,255,255,.09);color:var(--ink);border-color:rgba(255,255,255,.16)}
+
+@media(max-width:850px){.stage{grid-template-columns:1fr;gap:20px;padding:22px 14px;align-content:center}.intro{padding:0 8px}.intro h1{font-size:36px;max-width:none}.intro p{font-size:14px}.intro .cn{display:none}.panel{justify-self:center;max-width:650px;min-height:560px}.orb.one{right:-50px;top:25%}}
+@media(max-width:480px){.stage{padding:14px 8px;gap:12px}.intro{padding:0 10px}.intro .eyebrow{margin-bottom:8px}.intro h1{font-size:30px;margin-bottom:7px}.intro p{font-size:12px}.panel{padding:10px;grid-template-columns:48px minmax(0,1fr);gap:8px;border-radius:25px;min-height:560px}.sidebar{border-radius:19px;gap:5px;padding:7px 3px}.nav{width:37px;height:37px;border-radius:13px;font-size:17px}.nav svg{width:18px;height:18px}.topbar{height:43px;padding-left:12px}.setting{padding:8px 9px;min-height:42px;border-radius:15px}.setting .name{font-size:12px}.range-wrap{width:55%}select{min-width:92px;max-width:120px;font-size:11px}.status{font-size:9px;padding:4px 6px}.page-title{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="orb one"></div><div class="orb two"></div><div class="orb three"></div>
+<main class="stage">
+  <section class="intro">
+    <div class="eyebrow">Glass UI · Interactive preview</div>
+    <h1 id="heroTitle">Customize your settings.</h1>
+    <p id="heroText">Every feature you need. Right here. A clean, glass-inspired control panel made for visual customization.</p>
+    <div class="cn">自定义你的设置 · 所需功能，尽在这里</div>
+  </section>
+  <section class="panel" aria-label="Glass control panel">
+    <nav class="sidebar" aria-label="Sections">
+      <button class="nav active" data-page="esp" title="ESP" aria-label="ESP"><svg viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button class="nav" data-page="aimbot" title="Aimbot" aria-label="Aimbot"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg></button>
+      <button class="nav" data-page="objects" title="Objects" aria-label="Objects"><svg viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="M3 7v10l9 5 9-5V7M12 12v10"/></svg></button>
+      <button class="nav" data-page="settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.6a8 8 0 0 1-1.8 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.8-1l-1.7.6-1.4-2.4 1.4-1.1a8 8 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.6a8 8 0 0 1 1.8-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.8 1l1.7-.6 1.4 2.4-1.4 1.1a8 8 0 0 1 0 2Z"/></svg></button>
+      <button class="nav" data-page="info" title="Info" aria-label="Info"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></button>
+      <button class="nav" data-page="premium" title="Premium" aria-label="Premium"><svg viewBox="0 0 24 24"><path d="M5 10V7a7 7 0 0 1 14 0v3"/><rect x="3" y="10" width="18" height="12" rx="3"/><path d="M12 14v4"/></svg></button>
+    </nav>
+    <div class="content">
+      <header class="topbar">
+        <div class="brand" id="brand">ESP</div>
+        <div class="top-actions"><span class="status" id="status">● UI PREVIEW</span><button class="theme-btn" id="darkBtn" title="Dark mode">☾</button><button class="theme-btn selected" id="lightBtn" title="Light mode">☼</button></div>
+      </header>
+      <div class="page-title" id="pageTitle">Visual settings</div>
+      <div class="rows" id="rows"></div>
+
+    </div>
+  </section>
+</main>
+
+<script>
+const pages={
+ esp:{title:"ESP",rows:[{key:"espMaster",type:"switch",value:true},{key:"boxEsp",type:"switch",value:false},{key:"lineEsp",type:"switch",value:false},{key:"playerName",type:"switch",value:false},{key:"distance",type:"switch",value:false}]},
+ aimbot:{title:"Aimbot",rows:[{key:"aimbot",type:"switch",value:false},{key:"aimType",type:"select",value:"Quaternion",options:["Quaternion","Direct"]},{key:"aimBone",type:"select",value:"Neck",options:["Head","Neck","Chest"]},{key:"aimSilent",type:"switch",value:false},{key:"fovRadius",type:"range",value:40,min:0,max:200,unit:""}]},
+ objects:{title:"Objects",rows:[{key:"sprayEnemy",type:"switch",value:false},{key:"glow360",type:"switch",value:false},{key:"objectBox",type:"switch",value:false},{key:"objectName",type:"switch",value:false}]},
+ settings:{title:"Settings",rows:[{key:"language",type:"select",value:"English",options:["English","Tiếng Việt","中文"]},{key:"font",type:"select",value:"SF Pro",options:["SF Pro","System","Arial","Rounded"]},{key:"liquidGlass",type:"range",value:85,min:0,max:100,unit:"%"}]},
+ info:{title:"Info",rows:[{key:"bundle",type:"info",value:"cert.mobileconfig"},{key:"version",type:"info",value:"2.0"},{key:"name",type:"info",value:"inova cheat"}]}
+};
+const translations={
+English:{heroTitle:"INOVA CHEAT OB56",heroText:"INOVA CHEAT is a new type of MENU developed by Admin Hắc Vê - Hoàng Việt for version OB56, compatible with three editions: Free Fire, Free Fire Max, and Free Fire VN.",eyebrow:"INTERNAL ENGINE • BYPASS",preview:"● UI PREVIEW",demo:"● VISUAL DEMO",nav:{esp:"ESP",aimbot:"AimBot",objects:"Object",settings:"Settings",info:"Info",premium:"Premium"},labels:{espMaster:"ESP master",boxEsp:"Box ESP",lineEsp:"Line ESP",playerName:"Player name",distance:"Distance",aimbot:"AimLock",aimType:"Aim Type",aimBone:"Aim Bone",aimSilent:"AimDrag",fovRadius:"FOV Radius",sprayEnemy:"Spray Enemy",glow360:"360 Glow",objectBox:"Object Box",objectName:"Object Name",language:"Language",font:"Font",liquidGlass:"Liquid Glass",bundle:"Bundle",version:"Version",name:"Name",oneDay:"1 day",sevenDays:"7 days",thirtyDays:"30 days",premiumTitle:"Access Function",enterKey:"Enter Key Here",activate:"UNLOCK",active:"PREMIUM ACTIVE",locked:"Locked",remaining:"Time remaining",expires:"Expires",contactNote:"Please contact the admin to purchase a key and unlock the functions!",zalo:"Zalo: 0972552133 - Hoàng Việt",youtube:"YouTube: Hắc Vê",invalid:"This key is invalid or has already been used in this browser.",activated:"Premium unlocked for this browser.",needKey:"Enter a key first.",premiumNav:"Access Function",lockedNote:"Unlock Premium to use this feature."}},
+"Tiếng Việt":{heroTitle:"INOVA CHEAT OB56",heroText:"INOVA CHEAT là một dạng MENU mới được Admin Hắc Vê - Hoàng Việt phát triển tạo ra trong phiên bản OB56 này phù hợp với 3 loại Free Fire - Free Fire Max - Free Fire VN",eyebrow:"INTERNAL ENGINE • BYPASS",preview:"● XEM TRƯỚC GIAO DIỆN",demo:"● BẢN DEMO",nav:{esp:"ESP",aimbot:"AimBot",objects:"Object",settings:"Cài đặt",info:"Thông tin",premium:"Premium"},labels:{espMaster:"ESP tổng",boxEsp:"Khung ESP",lineEsp:"Đường ESP",playerName:"Tên người chơi",distance:"Khoảng cách",aimbot:"Khóa mục tiêu",aimType:"Kiểu ngắm",aimBone:"Vị trí ngắm",aimSilent:"Kéo tâm",fovRadius:"Bán kính FOV",sprayEnemy:"Hiệu ứng kẻ địch",glow360:"Phát sáng 360",objectBox:"Khung đối tượng",objectName:"Tên đối tượng",language:"Ngôn ngữ",font:"Phông chữ",liquidGlass:"Độ kính trong suốt",bundle:"Gói",version:"Phiên bản",name:"Tên",oneDay:"1 ngày",sevenDays:"7 ngày",thirtyDays:"30 ngày",premiumTitle:"Mở khoá chức năng",enterKey:"Nhập Key Tại Đây",activate:"MỞ KHÓA",active:"PREMIUM ĐÃ KÍCH HOẠT",locked:"Đã khóa",remaining:"Thời gian còn lại",expires:"Hết hạn",contactNote:"Vui Lòng Liên Hệ Qua Admin Mua Key Để Mở Khoá Các Chức Năng !",zalo:"Zalo : 0972552133 - Hoàng Việt",youtube:"Youtube : Hắc Vê",invalid:"Key không hợp lệ hoặc đã được sử dụng trên trình duyệt này.",activated:"Đã mở khóa Premium trên trình duyệt này.",needKey:"Vui lòng nhập key.",premiumNav:"Mở khoá chức năng",lockedNote:"Mở khóa Premium để sử dụng chức năng này."}},
+中文:{heroTitle:"INOVA CHEAT OB56",heroText:"INOVA CHEAT 是由管理员 Hắc Vê - Hoàng Việt 为 OB56 版本开发的新型菜单，适用于三个版本：Free Fire、Free Fire Max 和 Free Fire VN。",eyebrow:"INTERNAL ENGINE • BYPASS",preview:"● 界面预览",demo:"● 演示模式",nav:{esp:"ESP",aimbot:"自瞄",objects:"对象",settings:"设置",info:"信息",premium:"高级版"},labels:{espMaster:"ESP 总开关",boxEsp:"ESP 方框",lineEsp:"ESP 线条",playerName:"玩家名称",distance:"距离",aimbot:"瞄准锁定",aimType:"瞄准类型",aimBone:"瞄准部位",aimSilent:"拖动瞄准",fovRadius:"FOV 半径",sprayEnemy:"敌人效果",glow360:"360 发光",objectBox:"对象方框",objectName:"对象名称",language:"语言",font:"字体",liquidGlass:"玻璃效果",bundle:"组件",version:"版本",name:"名称",oneDay:"1 天",sevenDays:"7 天",thirtyDays:"30 天",premiumTitle:"解锁功能",enterKey:"在此输入密钥",activate:"解锁",active:"高级版已激活",locked:"已锁定",remaining:"剩余时间",expires:"到期时间",contactNote:"请联系管理员购买密钥以解锁这些功能！",zalo:"Zalo：0972552133 - Hoàng Việt",youtube:"YouTube：Hắc Vê",invalid:"密钥无效或已在此浏览器使用。",activated:"已在此浏览器解锁高级版。",needKey:"请先输入密钥。",premiumNav:"解锁功能",lockedNote:"解锁高级版以使用此功能。"}}
+};
+const demoKeys={'1D':["HACVE-1D-242FBF-33BA", "HACVE-1D-F4F2CA-8FF0", "HACVE-1D-EC121B-288E", "HACVE-1D-10A2C3-FE39", "HACVE-1D-C22923-91EB", "HACVE-1D-4CD4B2-F75B", "HACVE-1D-258D51-FB4C", "HACVE-1D-7E5299-4F34", "HACVE-1D-B3FABE-1FED", "HACVE-1D-EDDD5D-45A2", "HACVE-1D-0B8344-B5E4", "HACVE-1D-275B84-FA5A", "HACVE-1D-3D3F7F-2446", "HACVE-1D-96C31E-E2E3", "HACVE-1D-9D7BE6-521A", "HACVE-1D-B189EE-FA9F", "HACVE-1D-5E7A24-B0F2", "HACVE-1D-239BA5-FA4F", "HACVE-1D-5F9B91-75A2", "HACVE-1D-09DF4E-5D4E", "HACVE-1D-F9BC26-D89A", "HACVE-1D-6E519B-2A29", "HACVE-1D-EFC11D-DDDC", "HACVE-1D-E3C288-CA38", "HACVE-1D-DC2570-9C06", "HACVE-1D-D5FC3B-7BCA", "HACVE-1D-DD8CFC-000A", "HACVE-1D-AC878F-EA0F", "HACVE-1D-64C41D-278A", "HACVE-1D-0CB6CE-87B8", "HACVE-1D-0A4F0A-6CFF", "HACVE-1D-5D87A4-3BCE", "HACVE-1D-AE4828-D297", "HACVE-1D-9649E8-801A", "HACVE-1D-E606BD-5096", "HACVE-1D-911C3F-152B", "HACVE-1D-0EB487-DFDC", "HACVE-1D-75F0C3-5981", "HACVE-1D-96C5D5-3F08", "HACVE-1D-8F68AD-32CD", "HACVE-1D-06AEF3-F1FA", "HACVE-1D-334FD2-696F", "HACVE-1D-217102-7107", "HACVE-1D-72C712-B516", "HACVE-1D-C6A407-7D52", "HACVE-1D-9CDC32-FEFD", "HACVE-1D-6F3C6B-1CD8", "HACVE-1D-1C36F5-60F8", "HACVE-1D-BA641F-4151", "HACVE-1D-335FB2-3C8D"],'7D':["HACVE-7D-CF1092-CD81", "HACVE-7D-193D86-38B4", "HACVE-7D-292793-5D1F", "HACVE-7D-535FFF-E285", "HACVE-7D-B77A2C-64AF", "HACVE-7D-9519C8-A6E2", "HACVE-7D-0F1673-3B7E", "HACVE-7D-5F2086-70D2", "HACVE-7D-2ABBDC-8D5B", "HACVE-7D-CB6511-E882", "HACVE-7D-C19585-2DF1", "HACVE-7D-586B72-C440", "HACVE-7D-A5E39D-A114", "HACVE-7D-8FED8F-83AA", "HACVE-7D-13FAAE-BE78", "HACVE-7D-0931A7-1A5A", "HACVE-7D-D408E7-00A0", "HACVE-7D-EEC10B-B8CA", "HACVE-7D-BCDDD9-3063", "HACVE-7D-CFF6DE-CF0C", "HACVE-7D-4FA1F0-332B", "HACVE-7D-92D737-9AF0", "HACVE-7D-6955A5-D7C3", "HACVE-7D-525031-D3CC", "HACVE-7D-246763-0CD1", "HACVE-7D-EE1A18-C26A", "HACVE-7D-4CBE9D-206C", "HACVE-7D-439B26-79EF", "HACVE-7D-61F3BC-2F9A", "HACVE-7D-125FA5-EAAB", "HACVE-7D-AC43B7-AC56", "HACVE-7D-32A5C7-B79B", "HACVE-7D-5D1771-ADB4", "HACVE-7D-FF486A-8091", "HACVE-7D-C69F75-6016", "HACVE-7D-80AA3E-9176", "HACVE-7D-029C83-8FA7", "HACVE-7D-458AD3-3414", "HACVE-7D-C3CF4B-E1D2", "HACVE-7D-E78266-E4F7", "HACVE-7D-FC0000-D3EA", "HACVE-7D-103C76-303A", "HACVE-7D-15A2AD-C379", "HACVE-7D-DBB8B4-1CFD", "HACVE-7D-B4760A-9B93", "HACVE-7D-386386-6A9E", "HACVE-7D-411D62-3ED2", "HACVE-7D-040DAC-5E15", "HACVE-7D-F52BE2-C424", "HACVE-7D-FF8262-6865"],'30D':["HACVE-30D-8DDF7B-CCAB", "HACVE-30D-BCEC65-6320", "HACVE-30D-1668A4-7985", "HACVE-30D-9E01A6-0C21", "HACVE-30D-402EE0-3A42", "HACVE-30D-90A47D-1535", "HACVE-30D-8FF934-3AC6", "HACVE-30D-99AF70-AED8", "HACVE-30D-444B5E-C48B", "HACVE-30D-A37C85-F75B", "HACVE-30D-5F7675-3E79", "HACVE-30D-756C6B-DC72", "HACVE-30D-C55029-0B37", "HACVE-30D-1768AF-8D2A", "HACVE-30D-A191C3-B753", "HACVE-30D-1FA7D3-D3B8", "HACVE-30D-98610E-611C", "HACVE-30D-FB6B9D-3706", "HACVE-30D-AC17C5-8415", "HACVE-30D-8227F3-D2EF", "HACVE-30D-29BCC9-E519", "HACVE-30D-8168E7-494E", "HACVE-30D-69046A-1469", "HACVE-30D-CC6E3C-7BE5", "HACVE-30D-D8EF13-6EB4", "HACVE-30D-92FA43-A5DE", "HACVE-30D-84A6C1-4313", "HACVE-30D-B61550-3085", "HACVE-30D-DCC8B4-8312", "HACVE-30D-DB648B-E10D", "HACVE-30D-99D535-55CA", "HACVE-30D-EB790A-147C", "HACVE-30D-4AE4A2-818A", "HACVE-30D-931B2A-BBEB", "HACVE-30D-11502B-47AB", "HACVE-30D-F69964-79CC", "HACVE-30D-02379A-3997", "HACVE-30D-89DF5D-5B18", "HACVE-30D-4F7AD1-FDEC", "HACVE-30D-9799D0-4BBE", "HACVE-30D-530ED4-2C12", "HACVE-30D-68940E-9BEE", "HACVE-30D-27D9E1-59C9", "HACVE-30D-DF65D4-FE80", "HACVE-30D-76382C-8FE3", "HACVE-30D-B0CD79-7AD7", "HACVE-30D-893243-6B6D", "HACVE-30D-BC9E27-CB10", "HACVE-30D-8A2972-46D3", "HACVE-30D-693999-1899"]};
+let current="esp",language="English",premiumUntil=Number(localStorage.getItem("glassPremiumUntil")||0);
+let usedKeys=JSON.parse(localStorage.getItem("glassUsedKeys")||"[]");
+const root=document.documentElement;
+const fontMap={"SF Pro":"-apple-system,BlinkMacSystemFont,\"SF Pro Display\",\"Segoe UI\",sans-serif",System:"system-ui,sans-serif",Arial:"Arial,Helvetica,sans-serif",Rounded:"ui-rounded,\"SF Pro Rounded\",system-ui,sans-serif"};
+const premiumKeys=new Set(["espMaster","boxEsp","lineEsp","playerName","distance","aimType","aimBone","fovRadius","sprayEnemy","glow360","objectBox","objectName"]);
+const freeKeys=new Set(["aimbot","aimSilent"]);
+function t(){return translations[language]||translations.English}
+function hasPremium(){return premiumUntil>Date.now()}
+function applyLanguage(){const d=t();document.documentElement.lang=language==="Tiếng Việt"?"vi":language==="中文"?"zh":"en";document.getElementById("heroTitle").textContent=d.heroTitle;document.getElementById("heroText").textContent=d.heroText;document.querySelector(".eyebrow").textContent=d.eyebrow;document.querySelectorAll(".nav").forEach(b=>{const k=b.dataset.page;b.title=d.nav[k];b.setAttribute("aria-label",d.nav[k])});render()}
+function setGlass(value){const n=Number(value),blur=(n/100)*34,alpha=.28+(n/100)*.52,setting=.16+(n/100)*.34;root.style.setProperty("--glass-blur",blur.toFixed(1)+"px");root.style.setProperty("--glass-alpha",alpha.toFixed(2));root.style.setProperty("--setting-alpha",setting.toFixed(2))}
+function optionLabel(v){const m={English:{Quaternion:"Quaternion",Direct:"Direct",Head:"Head",Neck:"Neck",Chest:"Chest"},"Tiếng Việt":{Quaternion:"Quaternion",Direct:"Trực tiếp",Head:"Đầu",Neck:"Cổ",Chest:"Ngực"},中文:{Quaternion:"四元数",Direct:"直接",Head:"头部",Neck:"颈部",Chest:"胸部"}};return (m[language]||m.English)[v]||v}
+function makeRow(item){const locked=premiumKeys.has(item.key)&&!hasPremium();const row=document.createElement("div");row.className="setting"+(locked?" lock-setting":"");const name=document.createElement("span");name.className="name";name.textContent=t().labels[item.key]||item.key;row.append(name);const control=document.createElement("div");control.className="control";
+ if(locked){const pill=document.createElement("span");pill.className="lock-pill";pill.textContent="🔒 "+t().locked;control.append(pill);row.title=t().lockedNote;row.append(control);return row}
+ if(item.type==="switch"){const btn=document.createElement("button");btn.className="switch"+(item.value?" on":"");btn.setAttribute("role","switch");btn.setAttribute("aria-checked",String(item.value));btn.setAttribute("aria-label",name.textContent);btn.onclick=()=>{item.value=!item.value;btn.classList.toggle("on",item.value);btn.setAttribute("aria-checked",String(item.value))};control.append(btn)}
+ else if(item.type==="select"){const select=document.createElement("select");select.setAttribute("aria-label",name.textContent);item.options.forEach(v=>{const o=document.createElement("option");o.textContent=optionLabel(v);o.value=v;select.append(o)});select.value=item.value;select.onchange=()=>{item.value=select.value;if(item.key==="language"){language=item.value;applyLanguage()}else if(item.key==="font"){root.style.setProperty("--ui-font",fontMap[item.value]||fontMap["SF Pro"])}};control.append(select)}
+ else if(item.type==="range"){const range=document.createElement("input");range.type="range";range.min=item.min;range.max=item.max;range.value=item.value;const val=document.createElement("span");val.className="value";const update=()=>{item.value=Number(range.value);val.textContent=item.value+(item.unit||"");const pct=(item.value-item.min)/(item.max-item.min)*100;range.style.background=`linear-gradient(to right,var(--accent) 0%,var(--accent) ${pct}%,rgba(120,140,160,.28) ${pct}%,rgba(120,140,160,.28) 100%)`;if(item.key==="liquidGlass")setGlass(item.value)};range.oninput=update;update();const wrap=document.createElement("div");wrap.className="range-wrap";wrap.append(range,val);control.append(wrap)}
+ else{const value=document.createElement("span");value.className="info-row";const strong=document.createElement("strong");strong.textContent=item.value;value.append(strong);control.append(value)}row.append(control);return row}
+function premiumPage(){const d=t(),rows=document.getElementById("rows");rows.innerHTML="";const box=document.createElement("section");box.className="premium-box";const head=document.createElement("div");head.className="premium-head";const title=document.createElement("strong");title.textContent=d.labels.premiumTitle;const pill=document.createElement("span");pill.className="premium-pill"+(hasPremium()?" active":"");pill.textContent=hasPremium()?d.labels.active:d.labels.locked;head.append(title,pill);box.append(head);
+ if(hasPremium()){const time=document.createElement("div");time.className="premium-time";time.id="premiumCountdown";box.append(time);const sub=document.createElement("div");sub.className="premium-sub";sub.textContent=d.labels.expires+": "+new Date(premiumUntil).toLocaleString();box.append(sub)}else{const form=document.createElement("div");form.className="key-entry";const input=document.createElement("input");input.id="premiumKeyInput";input.placeholder=d.labels.enterKey;input.autocomplete="off";input.spellcheck=false;const btn=document.createElement("button");btn.textContent=d.labels.activate;btn.onclick=()=>activateKey();form.append(input,btn);box.append(form)}
+ rows.append(box);
+ const list=document.createElement("div");list.className="premium-list";const entries=[[d.labels.oneDay,"20k"],[d.labels.sevenDays,"70k"],[d.labels.thirtyDays,"150k"]];entries.forEach(([label,price])=>{const r=document.createElement("div");r.className="setting";const n=document.createElement("span");n.className="name";n.textContent=label;const v=document.createElement("span");v.className="value";v.textContent=price;r.append(n,v);list.append(r)});rows.append(list);
+ const footer=document.createElement("div");footer.className="premium-lock-note";footer.style.whiteSpace="pre-line";footer.textContent=d.labels.contactNote+"\n\n"+d.labels.zalo+"\n"+d.labels.youtube;rows.append(footer);updateCountdown()}
+function activateKey(){const input=document.getElementById('premiumKeyInput');if(!input)return;const key=input.value.trim().toUpperCase();if(!key){input.placeholder=t().labels.needKey;return}if(usedKeys.includes(key)){input.value='';input.placeholder=t().labels.invalid;return}let duration=0;for(const [plan,arr] of Object.entries(demoKeys)){if(arr.includes(key)){duration=plan==='1D'?86400000:plan==='7D'?604800000:2592000000;break}}if(!duration){input.value='';input.placeholder=t().labels.invalid;return}premiumUntil=Date.now()+duration;usedKeys.push(key);localStorage.setItem('glassPremiumUntil',String(premiumUntil));localStorage.setItem('glassUsedKeys',JSON.stringify(usedKeys));render()}
+function updateCountdown(){const el=document.getElementById('premiumCountdown');if(!el)return;if(!hasPremium()){premiumUntil=0;localStorage.removeItem('glassPremiumUntil');if(current==='premium')render();else render();return}let ms=premiumUntil-Date.now();const day=Math.floor(ms/86400000);ms%=86400000;const h=Math.floor(ms/3600000);ms%=3600000;const m=Math.floor(ms/60000);const sec=Math.floor(ms%60000/1000);el.textContent=`${day}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`}
+function render(){const d=t();document.getElementById('brand').textContent=d.nav[current];document.getElementById('pageTitle').textContent=current==='premium'?d.labels.premiumNav:d.nav[current];const rows=document.getElementById('rows');rows.innerHTML='';if(current==='premium'){premiumPage()}else{pages[current].rows.forEach(item=>rows.append(makeRow(item)))}document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===current));document.getElementById('status').textContent=current==='aimbot'?d.demo:d.preview}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{current=b.dataset.page;render()}));document.getElementById('darkBtn').onclick=()=>{document.body.classList.add('dark');document.getElementById('darkBtn').classList.add('selected');document.getElementById('lightBtn').classList.remove('selected')};document.getElementById('lightBtn').onclick=()=>{document.body.classList.remove('dark');document.getElementById('lightBtn').classList.add('selected');document.getElementById('darkBtn').classList.remove('selected')};
+applyLanguage();setInterval(updateCountdown,1000);
+</script>
+</body>
+</html>
